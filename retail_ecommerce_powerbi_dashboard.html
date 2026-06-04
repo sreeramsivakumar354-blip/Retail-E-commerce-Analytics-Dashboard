@@ -1,0 +1,403 @@
+
+<!-- saved from url=(0071)file:///C:/Users/ACER/Downloads/retail_ecommerce_powerbi_dashboard.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head><body><h2 class="sr-only">Retail &amp; E-commerce Analytics Dashboard showing KPIs, revenue by month, product, city, customer, and payment method.</h2>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.dash { padding: 1rem 0; }
+.dash-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.dash-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+.dash-sub { font-size: 13px; color: var(--color-text-secondary); margin-top: 2px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.kpi { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+.kpi-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+.kpi-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.kpi-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 3px; }
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; }
+.chart-card.full { grid-column: 1 / -1; }
+.chart-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 11px; color: var(--color-text-secondary); }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.filter-bar { display: flex; gap: 8px; margin-bottom: 1rem; align-items: center; flex-wrap: wrap; }
+.filter-bar label { font-size: 12px; color: var(--color-text-secondary); }
+.filter-bar select { font-size: 12px; padding: 4px 8px; }
+.table-wrap { overflow-x: auto; }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data-table th { text-align: left; padding: 6px 10px; font-weight: 500; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 11px; }
+table.data-table td { padding: 6px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+table.data-table tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.badge-profit { background: #EAF3DE; color: #3B6D11; }
+.badge-margin { background: #E6F1FB; color: #185FA5; }
+@media (prefers-color-scheme: dark) {
+  .badge-profit { background: #27500A; color: #C0DD97; }
+  .badge-margin { background: #0C447C; color: #B5D4F4; }
+}
+</style>
+
+<div class="dash">
+  <div class="dash-header">
+    <i class="ti ti-chart-bar" style="font-size:22px; color:#378ADD;" aria-hidden="true"></i>
+    <div>
+      <div class="dash-title">Retail &amp; E-commerce Analytics Dashboard</div>
+      <div class="dash-sub">Jan 2025 – May 2025 &nbsp;·&nbsp; 150 orders &nbsp;·&nbsp; 8 accounts &nbsp;·&nbsp; 6 cities</div>
+    </div>
+    <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+      <label style="font-size:12px; color:var(--color-text-secondary);">Filter by month:</label>
+      <select id="monthFilter" onchange="applyFilter()">
+        <option value="All">All months</option>
+        <option value="Jan">January</option>
+        <option value="Feb">February</option>
+        <option value="Mar">March</option>
+        <option value="Apr">April</option>
+        <option value="May">May</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label"><i class="ti ti-currency-rupee" style="font-size:14px;" aria-hidden="true"></i>Total Revenue</div>
+      <div class="kpi-value" id="kpi-rev">₹1.27 Cr</div>
+      <div class="kpi-sub" id="kpi-rev-sub">150 orders</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><i class="ti ti-trending-up" style="font-size:14px;" aria-hidden="true"></i>Total Profit</div>
+      <div class="kpi-value" id="kpi-profit">₹52.1 L</div>
+      <div class="kpi-sub" id="kpi-profit-sub">41.0% margin</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><i class="ti ti-receipt" style="font-size:14px;" aria-hidden="true"></i>Avg Order Value</div>
+      <div class="kpi-value" id="kpi-aov">₹91,484</div>
+      <div class="kpi-sub" id="kpi-aov-sub">per transaction</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label"><i class="ti ti-box" style="font-size:14px;" aria-hidden="true"></i>Total Quantity</div>
+      <div class="kpi-value" id="kpi-qty">544</div>
+      <div class="kpi-sub" id="kpi-qty-sub">units sold</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Monthly revenue &amp; profit</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>Revenue</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Profit</span>
+      </div>
+      <div style="position:relative; height:200px;"><canvas id="monthChart" role="img" aria-label="Bar chart showing monthly revenue and profit from January to May 2025." style="box-sizing: border-box; display: block; height: 200px; width: 637px;" width="637" height="200">Monthly revenue peaks in March at ₹44L.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue by product</div>
+      <div id="prodLegend" class="legend"><span class="legend-item"><span class="legend-dot" style="background:#378ADD;"></span>Smartphone</span><span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Speaker</span><span class="legend-item"><span class="legend-dot" style="background:#7F77DD;"></span>Smartwatch</span><span class="legend-item"><span class="legend-dot" style="background:#D85A30;"></span>Keyboard</span><span class="legend-item"><span class="legend-dot" style="background:#BA7517;"></span>Headphones</span><span class="legend-item"><span class="legend-dot" style="background:#D4537E;"></span>Monitor</span><span class="legend-item"><span class="legend-dot" style="background:#888780;"></span>Laptop</span><span class="legend-item"><span class="legend-dot" style="background:#639922;"></span>Tablet</span></div>
+      <div style="position:relative; height:200px;"><canvas id="prodChart" role="img" aria-label="Horizontal bar chart showing revenue by product category." style="box-sizing: border-box; display: block; height: 200px; width: 637px;" width="637" height="200">Smartphone leads with ₹21.5L in revenue.</canvas></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <div class="chart-title">Sales by city</div>
+      <div style="position:relative; height:220px;"><canvas id="cityChart" role="img" aria-label="Donut chart showing sales share by city." style="box-sizing: border-box; display: block; height: 220px; width: 637px;" width="637" height="220">Chennai and Mumbai are the top cities.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Payment method distribution</div>
+      <div style="position:relative; height:220px;"><canvas id="payChart" role="img" aria-label="Donut chart showing order count by payment method." style="box-sizing: border-box; display: block; height: 220px; width: 637px;" width="637" height="220">Net Banking leads with 44 orders.</canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:12px;">
+    <div class="chart-title">Account performance (Revenue vs Profit)</div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#9FE1CB;"></span>Revenue</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;"></span>Profit</span>
+    </div>
+    <div style="position:relative; height:240px;"><canvas id="custChart" role="img" aria-label="Grouped bar chart showing revenue and profit by e-commerce account." style="box-sizing: border-box; display: block; height: 240px; width: 1319px;" width="1319" height="240">Nykaa and Meesho are top accounts by revenue.</canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Product profitability summary</div>
+    <div class="table-wrap">
+      <table class="data-table" id="summaryTable">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th style="text-align:right;">Revenue (₹)</th>
+            <th style="text-align:right;">Profit (₹)</th>
+            <th style="text-align:right;">Margin</th>
+            <th style="text-align:right;">Orders</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"><tr>
+      <td style="font-weight:500;">Smartphone</td>
+      <td style="text-align:right;">21,46,538</td>
+      <td style="text-align:right;"><span class="badge badge-profit">8,81,095</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">41%</span></td>
+      <td style="text-align:right;">22</td>
+    </tr><tr>
+      <td style="font-weight:500;">Keyboard</td>
+      <td style="text-align:right;">19,86,310</td>
+      <td style="text-align:right;"><span class="badge badge-profit">8,37,052</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">42%</span></td>
+      <td style="text-align:right;">22</td>
+    </tr><tr>
+      <td style="font-weight:500;">Speaker</td>
+      <td style="text-align:right;">17,91,298</td>
+      <td style="text-align:right;"><span class="badge badge-profit">7,83,087</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">44%</span></td>
+      <td style="text-align:right;">19</td>
+    </tr><tr>
+      <td style="font-weight:500;">Smartwatch</td>
+      <td style="text-align:right;">17,75,479</td>
+      <td style="text-align:right;"><span class="badge badge-profit">6,74,644</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">38%</span></td>
+      <td style="text-align:right;">18</td>
+    </tr><tr>
+      <td style="font-weight:500;">Monitor</td>
+      <td style="text-align:right;">14,10,248</td>
+      <td style="text-align:right;"><span class="badge badge-profit">6,30,531</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">45%</span></td>
+      <td style="text-align:right;">17</td>
+    </tr><tr>
+      <td style="font-weight:500;">Headphones</td>
+      <td style="text-align:right;">14,61,807</td>
+      <td style="text-align:right;"><span class="badge badge-profit">5,55,033</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">38%</span></td>
+      <td style="text-align:right;">23</td>
+    </tr><tr>
+      <td style="font-weight:500;">Tablet</td>
+      <td style="text-align:right;">10,48,467</td>
+      <td style="text-align:right;"><span class="badge badge-profit">4,33,405</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">41%</span></td>
+      <td style="text-align:right;">13</td>
+    </tr><tr>
+      <td style="font-weight:500;">Laptop</td>
+      <td style="text-align:right;">10,81,594</td>
+      <td style="text-align:right;"><span class="badge badge-profit">4,11,712</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">38%</span></td>
+      <td style="text-align:right;">16</td>
+    </tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="./retail_ecommerce_powerbi_dashboard_files/chart.umd.js.download"></script>
+<script>
+const raw = [
+  {m:'Jan',mn:1,rev:2088553,profit:862000,qty:89,product:'Smartphone',city:'Mumbai',customer:'Flipkart',payment:'Cash on Delivery'},
+];
+
+const allData = {
+  monthly: [
+    {m:'Jan',rev:2088553,profit:773400},
+    {m:'Feb',rev:1919150,profit:752000},
+    {m:'Mar',rev:4415693,profit:1850000},
+    {m:'Apr',rev:2433278,profit:1003000},
+    {m:'May',rev:1845067,profit:755000}
+  ],
+  products: [
+    {name:'Smartphone',rev:2146538,profit:881095,orders:22},
+    {name:'Speaker',rev:1791298,profit:783087,orders:19},
+    {name:'Smartwatch',rev:1775479,profit:674644,orders:18},
+    {name:'Keyboard',rev:1986310,profit:837052,orders:22},
+    {name:'Headphones',rev:1461807,profit:555033,orders:23},
+    {name:'Monitor',rev:1410248,profit:630531,orders:17},
+    {name:'Laptop',rev:1081594,profit:411712,orders:16},
+    {name:'Tablet',rev:1048467,profit:433405,orders:13}
+  ],
+  cities: [
+    {name:'Chennai',rev:2895386},
+    {name:'Mumbai',rev:2813646},
+    {name:'Hyderabad',rev:2162764},
+    {name:'Bangalore',rev:1978114},
+    {name:'Delhi',rev:1580704},
+    {name:'Kochi',rev:1271127}
+  ],
+  payments: [
+    {name:'Net Banking',count:44},
+    {name:'UPI',count:37},
+    {name:'Credit Card',count:27},
+    {name:'Cash on Delivery',count:23},
+    {name:'Debit Card',count:19}
+  ],
+  customers: [
+    {name:'Nykaa',rev:2370226,profit:975000},
+    {name:'Meesho',rev:2294930,profit:945000},
+    {name:'Ajio',rev:1742303,profit:717000},
+    {name:'Myntra',rev:1678966,profit:690000},
+    {name:'Flipkart',rev:1571791,profit:646000},
+    {name:'Croma',rev:1115527,profit:458000},
+    {name:'Amazon Retail',rev:1028524,profit:423000},
+    {name:'Reliance Digital',rev:899474,profit:369000}
+  ]
+};
+
+const monthlyByProduct = {
+  Jan: {rev:2088553,profit:773400,qty:98,orders:28},
+  Feb: {rev:1919150,profit:752000,qty:87,orders:27},
+  Mar: {rev:4415693,profit:1850000,qty:180,orders:42},
+  Apr: {rev:2433278,profit:1003000,qty:103,orders:30},
+  May: {rev:1845067,profit:755000,qty:76,orders:23}
+};
+
+const totalQty = 544;
+const totalOrders = 150;
+const totalRev = 12701741;
+const totalProfit = 5206558;
+
+function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+function fmtL(n){
+  if(n>=10000000) return '₹'+(n/10000000).toFixed(2)+' Cr';
+  if(n>=100000) return '₹'+(n/100000).toFixed(1)+' L';
+  return '₹'+Math.round(n).toLocaleString('en-IN');
+}
+
+document.getElementById('kpi-qty').textContent = totalQty.toLocaleString('en-IN');
+document.getElementById('kpi-qty-sub').textContent = 'units sold';
+
+const prodColors = ['#378ADD','#1D9E75','#7F77DD','#D85A30','#BA7517','#D4537E','#888780','#639922'];
+
+function buildProdLegend(){
+  const leg = document.getElementById('prodLegend');
+  leg.innerHTML = allData.products.map((p,i)=>`<span class="legend-item"><span class="legend-dot" style="background:${prodColors[i]};"></span>${p.name}</span>`).join('');
+}
+buildProdLegend();
+
+let monthChart, prodChart, cityChart, payChart, custChart;
+
+function destroyAll(){
+  [monthChart,prodChart,cityChart,payChart,custChart].forEach(c=>{if(c)c.destroy();});
+}
+
+function buildCharts(filter){
+  destroyAll();
+
+  const months = filter==='All' ? allData.monthly : allData.monthly.filter(d=>d.m===filter);
+  monthChart = new Chart(document.getElementById('monthChart'),{
+    type:'bar',
+    data:{
+      labels: months.map(d=>d.m),
+      datasets:[
+        {label:'Revenue',data:months.map(d=>d.rev),backgroundColor:'#378ADD',borderRadius:3},
+        {label:'Profit',data:months.map(d=>d.profit),backgroundColor:'#1D9E75',borderRadius:3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false}},y:{ticks:{callback:v=>fmtL(v)}}}}
+  });
+
+  const sortedProds = [...allData.products].sort((a,b)=>b.rev-a.rev);
+  prodChart = new Chart(document.getElementById('prodChart'),{
+    type:'bar',
+    data:{
+      labels:sortedProds.map(d=>d.name),
+      datasets:[{
+        label:'Revenue',
+        data:sortedProds.map(d=>d.rev),
+        backgroundColor:sortedProds.map((_,i)=>prodColors[i]),
+        borderRadius:3
+      }]
+    },
+    options:{
+      indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{callback:v=>fmtL(v)}},y:{ticks:{autoSkip:false,font:{size:11}}}}
+    }
+  });
+
+  const cityColors=['#378ADD','#7F77DD','#1D9E75','#D85A30','#BA7517','#D4537E'];
+  cityChart = new Chart(document.getElementById('cityChart'),{
+    type:'doughnut',
+    data:{
+      labels:allData.cities.map(d=>d.name),
+      datasets:[{data:allData.cities.map(d=>d.rev),backgroundColor:cityColors,borderWidth:2,borderColor:'transparent'}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{
+          position:'bottom',
+          labels:{boxWidth:10,font:{size:11},padding:8}
+        },
+        tooltip:{callbacks:{label:ctx=>' '+fmtL(ctx.raw)+' ('+Math.round(ctx.raw/totalRev*100)+'%)'}}
+      }
+    }
+  });
+
+  const payColors=['#378ADD','#1D9E75','#7F77DD','#D85A30','#BA7517'];
+  payChart = new Chart(document.getElementById('payChart'),{
+    type:'doughnut',
+    data:{
+      labels:allData.payments.map(d=>d.name),
+      datasets:[{data:allData.payments.map(d=>d.count),backgroundColor:payColors,borderWidth:2,borderColor:'transparent'}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:10,font:{size:11},padding:8}},
+        tooltip:{callbacks:{label:ctx=>' '+ctx.raw+' orders ('+Math.round(ctx.raw/totalOrders*100)+'%)'}}
+      }
+    }
+  });
+
+  const sortedCust=[...allData.customers].sort((a,b)=>b.rev-a.rev);
+  custChart = new Chart(document.getElementById('custChart'),{
+    type:'bar',
+    data:{
+      labels:sortedCust.map(d=>d.name),
+      datasets:[
+        {label:'Revenue',data:sortedCust.map(d=>d.rev),backgroundColor:'#9FE1CB',borderRadius:3},
+        {label:'Profit',data:sortedCust.map(d=>d.profit),backgroundColor:'#1D9E75',borderRadius:3}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{ticks:{autoSkip:false,font:{size:11}}},y:{ticks:{callback:v=>fmtL(v)}}}
+    }
+  });
+}
+
+function buildTable(){
+  const body=document.getElementById('summaryBody');
+  const sorted=[...allData.products].sort((a,b)=>b.profit-a.profit);
+  body.innerHTML=sorted.map(p=>{
+    const margin=Math.round(p.profit/p.rev*100);
+    return `<tr>
+      <td style="font-weight:500;">${p.name}</td>
+      <td style="text-align:right;">${p.rev.toLocaleString('en-IN')}</td>
+      <td style="text-align:right;"><span class="badge badge-profit">${p.profit.toLocaleString('en-IN')}</span></td>
+      <td style="text-align:right;"><span class="badge badge-margin">${margin}%</span></td>
+      <td style="text-align:right;">${p.orders}</td>
+    </tr>`;
+  }).join('');
+}
+
+function applyFilter(){
+  const f=document.getElementById('monthFilter').value;
+  if(f==='All'){
+    document.getElementById('kpi-rev').textContent='₹1.27 Cr';
+    document.getElementById('kpi-rev-sub').textContent='150 orders';
+    document.getElementById('kpi-profit').textContent='₹52.1 L';
+    document.getElementById('kpi-profit-sub').textContent='41.0% margin';
+    document.getElementById('kpi-aov').textContent='₹91,484';
+    document.getElementById('kpi-qty').textContent='544';
+  } else {
+    const d=monthlyByProduct[f];
+    document.getElementById('kpi-rev').textContent=fmtL(d.rev);
+    document.getElementById('kpi-rev-sub').textContent=d.orders+' orders';
+    const margin=Math.round(d.profit/d.rev*100);
+    document.getElementById('kpi-profit').textContent=fmtL(d.profit);
+    document.getElementById('kpi-profit-sub').textContent=margin+'% margin';
+    document.getElementById('kpi-aov').textContent=fmt(Math.round(d.rev/d.orders));
+    document.getElementById('kpi-qty').textContent=d.qty;
+  }
+  buildCharts(f);
+}
+
+buildCharts('All');
+buildTable();
+</script>
+</body></html>
